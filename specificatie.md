@@ -184,8 +184,8 @@ Voor de route waarin de informatie voor de (wijk)verpleegkundinge uit het Huisar
 Daarnaast geldt dat de HISsen naast de STU3 versie uit de MedMij specificatie ook de R4 versie kunnen ondersteunen. Note: er zitten technische en inhoudelijke verschillen tussen deze 2 FHIR versies. Deze komen in de tabel tot uiting.
 
 Voor het ophalen van de Patiënt geldt een standaard methodiek:
-POST /fhir/Patient/_search
-- Header: Content-Type = x-www-form-urlencoded (zie https://www.hl7.org/fhir/http.html#search-post)
+POST [base]/Patient/_search
+- Header: Content-Type = application/x-www-form-urlencoded (zie https://www.hl7.org/fhir/http.html#search-post)
 - Body: identifier=http://fhir.nl/fhir/NamingSystem/bsn|{bsn}
 
 Specifiek voor usecase 2: 'VVT haalt data op uit HIS' geldt dat de volgende includes meegegeven dienen te worden in de search query:
@@ -196,13 +196,13 @@ Specifiek voor usecase 2: 'VVT haalt data op uit HIS' geldt dat de volgende incl
 
 Voor een volledige `Patient` query van:
 ```
-POST [base]/fhir/Patient/_search
-  &_include=Patient:general-practitioner
+POST [base]/Patient/_search
+  ?_include=Patient:general-practitioner
   &_include:iterate=PractitionerRole:practitioner
   &_include:iterate=PractitionerRole:organization
   &_include:iterate=PractitionerRole:location
 
-- Header: Content-Type = x-www-form-urlencoded
+- Header: Content-Type = application/x-www-form-urlencoded
 - Body: identifier=http://fhir.nl/fhir/NamingSystem/bsn|{bsn}
 ```
 
@@ -240,8 +240,8 @@ POST [base]/fhir/Patient/_search
 
 |Onderdelen uit het Huisarts-EPD|Beschrijving|Count|Sort|ZIB **STU3**|Endpoint **STU3**|ZIB **R4**|Endpoint **R4**|Profile|
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|
-|1 Huisarts|De huisarts waarvan de gegevens afkomstig zijn.|||<https://zibs.nl/wiki/HealthProfessional-v3.1(2017EN)>|Zie kopje Algemeen|<https://zibs.nl/wiki/Zorgverlener-v3.5(2020NL)>|Zie kopje Algemeen|<http://nictiz.nl/fhir/StructureDefinition/nl-core-HealthProfessional-Practitioner>|
-|2 huisartsenpraktijk|De huisartsenpraktijk waarvan de gegevens afkomstig zijn.|||<https://zibs.nl/wiki/HealthcareProvider-v3.1(2017EN)>|Zie kopje Algemeen|<https://zibs.nl/wiki/Zorgaanbieder-v3.4(2020NL)>|Zie kopje Algemeen|<http://nictiz.nl/fhir/StructureDefinition/nl-core-HealthcareProvider>|
+|1 Huisarts|De huisarts waarvan de gegevens afkomstig zijn.|||<https://zibs.nl/wiki/HealthProfessional-v3.1(2017EN)>|Zie kopje Algemeen|<https://zibs.nl/wiki/Zorgverlener-v3.5(2020NL)>|Zie kopje Algemeen|<http://nictiz.nl/fhir/StructureDefinition/nl-core-HealthProfessional-Practitioner>, <http://nictiz.nl/fhir/StructureDefinition/nl-core-HealthProfessional-PractitionerRole>|
+|2 huisartsenpraktijk|De huisartsenpraktijk waarvan de gegevens afkomstig zijn.|||<https://zibs.nl/wiki/HealthcareProvider-v3.1(2017EN)>|Zie kopje Algemeen|<https://zibs.nl/wiki/Zorgaanbieder-v3.4(2020NL)>|Zie kopje Algemeen|<http://nictiz.nl/fhir/StructureDefinition/nl-core-HealthcareProvider>, <http://nictiz.nl/fhir/StructureDefinition/nl-core-HealthcareProvider-Organization>|
 |3 Patiënt|De patiëntgegevens van de patiënt van wie de gegevens zijn.|||<https://simplifier.net/packages/nictiz.fhir.nl.stu3.zib2017/2.2.10/files/1954638>|Zie kopje Algemeen|<https://zibs.nl/wiki/Patient-v3.2(2020NL)>|Zie kopje Algemeen|<http://nictiz.nl/fhir/StructureDefinition/nl-core-Patient>|
 |4 Episodes|Een gezondheidsprobleem zoals een klacht of een aandoening, waarvan de aard in de loop van de tijd kan veranderen door voortschrijdend inzicht of door het verloop van de aandoening.|5|DESC|Zie specs MedMij mbt episodes in STU3|Zie specs MedMij in STU3. Het daadwerkelijke endpoint zal ook met de \*\_sort=-date&\_count=5, missende \_profile filters en ook voor de verschillende meetwaarden aangeroepen moeten worden. Basis URL = GET \[base\]/fhir/stu3/EpisodeOfCare|<https://zibs.nl/wiki/ZorgEpisode-v1.0(2020NL)>|GET \[base\]/fhir/r4/EpisodeOfCare?patient=\{id\}&\_include=condition:diagnosis|<http://nictiz.nl/fhir/StructureDefinition/nl-core-EpisodeOfCare>|
 |5 Episodes met een attentievlag|Episodes kunnen een attentievlag hebben om extra aandacht voor de episode te vragen. De attentievlag kan aanwezig blijven als een episode is afgesloten wordt/is, wanneer de gebruiker het belangrijk vindt dit probleem in beeld te houden.|5|DESC|Zie specs MedMij mbt episodes in STU3 \+ <https://zibs.nl/wiki/Alert-v3.2(2017EN)>|Zie specs MedMij in STU3. Het daadwerkelijke endpoint zal ook met de \*\_sort=-date&\_count=5, missende \_profile filters en ook voor de verschillende meetwaarden aangeroepen moeten worden. Basis URL = GET \[base\]/fhir/stu3/Flag|<https://zibs.nl/wiki/Alert-v4.1(2020NL)>|GET \[base\]/fhir/r4/Flag?patient=\{id\}|<http://nictiz.nl/fhir/StructureDefinition/nl-core-Alert>|
