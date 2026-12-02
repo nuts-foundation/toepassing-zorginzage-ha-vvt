@@ -206,17 +206,21 @@ Specifiek voor usecase 2: 'VVT haalt data op uit HIS' geldt dat de volgende incl
 - _include:iterate=PractitionerRole:organization voor `nl-core-HealthcareProvider-Organization`
 - _include:iterate=PractitionerRole:location voor `nl-core-HealthcareProvider`
 
-Voor een volledige `Patient` query van:
-```
-POST [base]/Patient/_search
-  ?_include=Patient:general-practitioner
-  &_include:iterate=PractitionerRole:practitioner
-  &_include:iterate=PractitionerRole:organization
-  &_include:iterate=PractitionerRole:location
+Voorbeeld van een volledige `Patient`-zoekaanvraag met alle zoekparameters in de POST-body.
 
-- Header: Content-Type = application/x-www-form-urlencoded
-- Body: identifier=http://fhir.nl/fhir/NamingSystem/bsn|{bsn}
+```text
+POST [base]/Patient/_search
+
+Header: Content-Type = application/x-www-form-urlencoded
+Body:
+identifier=http://fhir.nl/fhir/NamingSystem/bsn|{bsn}
+&_include=Patient:general-practitioner
+&_include:iterate=PractitionerRole:practitioner
+&_include:iterate=PractitionerRole:organization
+&_include:iterate=PractitionerRole:location
 ```
+
+Hoewel de voorkeur uitgaat naar zoekparameters in de POST-body, kunnen niet-gevoelige zoekparameters zoals `_include` en `_include:iterate` ook als queryparameters in de URL worden meegestuurd. De `identifier` met het BSN moet in de POST-body staan. Zie [FHIR Search via HTTP POST](https://www.hl7.org/fhir/http.html#search-post).
 
 **Usecase 1: Beschikbare informatie voor de huisarts in het VVT Dossier**
 
